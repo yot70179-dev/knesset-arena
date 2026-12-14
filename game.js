@@ -2,7 +2,8 @@ const moves=[
  ['ישר','J','□',2,101,110,120,7,1.95],['קרוס','K','△',3,121,130,140,10,2.07],
  ['הוק','U','L1',4,209,220,232,13,1.92],['אפרקאט','I','R1',5,233,245,256,15,1.87],
  ['קדמית','L','×',0,141,158,174,14,2.35],['מעגלית','O','○',1,175,192,208,16,2.26],
- ['לראש','P','L1+×',10,257,275,292,20,2.17]]
+ ['לראש','P','L1+×',10,257,275,292,20,2.17],
+ ['לגוף','H','R2+□',21,101,110,120,9,1.8],['נמוכה','N','R2+×',22,141,158,174,13,1.9],['בקפיצה','B','R2+○',23,175,192,208,19,2.2]]
 const $=s=>document.querySelector(s),go=$('#go'),msg=$('#msg'),pad=$('#pad')
 const keys=new Set(),clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 let running=false,training=false,user=0,over=false,left=90,players=[],prevButtons=[],cool=1,notice=0
@@ -25,14 +26,14 @@ $('#choose').onclick=pick;$('#play').onclick=()=>enter(false);$('#practice').onc
 $('#photos').onclick=()=>dialog.showModal();$('#back').onclick=()=>dialog.close()
 function decodePad(g){
  const b=i=>!!g?.buttons[i]?.pressed
- return {back:b(1),home:b(8),close:b(11),up:b(12),down:b(13),axis:b(14)?-1:b(15)?1:Math.abs(g?.axes[0])>.21?g.axes[0]:0,run:b(7),block:b(6),start:b(9),attack:(b(4)&&b(0))||b(10)?6:moves.findIndex(m=>b(m[3]))}
+ return {back:b(1),home:b(8),close:b(11),up:b(12),down:b(13),axis:b(14)?-1:b(15)?1:Math.abs(g?.axes[0])>.21?g.axes[0]:0,run:b(7),block:b(6),start:b(9),attack:b(7)&&b(2)?7:b(7)&&b(0)?8:b(7)&&b(1)?9:(b(4)&&b(0))||b(10)?6:moves.findIndex(m=>b(m[3]))}
 }
 function toggle(){if(wide){wide=false;zoom=11.6;pitch=.14}showcase=false;if(go.disabled)return;if(over)reset();running=!running;go.textContent=running?'השהיה':'התחלה';msg.hidden=running;msg.textContent='מושהה'}
 function reset(){wait=0;remaining=[];for(let o of floorMarks)scene.remove(o);floorMarks.length=0;for(let d of drops)scene.remove(d.o);drops.length=0;running=false;left=90;over=false;cool=1;go.textContent='התחלה';msg.hidden=false;msg.textContent='לחצו Enter או START';players.forEach((p,i)=>{p.pos.set(i?1.39:-1.39,0,0);p.walk=false;p.f=101;Object.assign(p,{hp:100,x:i?1.04:-1.04,move:null,hit:0,guard:false,step:0});$('#h'+i).style.width='100%'})}
 function attack(p,i){
- if(!p||i<0||p.move||p.hit>0||over)return
+ if(lobby||!p||i<0||p.move||p.hit>0||over)return
  if(!running)return
- cue(i>3?"kick":"air");p.move=moves[i];p.t=p.move[4];p.scored=false;p.guard=false
+ cue(i>3&&i!==7?"kick":"air");p.move=moves[i];p.t=p.move[4];p.scored=false;p.guard=false
 }
 
 let wide=false,showcase=false,frames,bleed=true,theta=.46,pitch=.14,zoom=11.3,drag=null
@@ -81,7 +82,7 @@ async function main(){
    $('#combo').disabled=wait>0;$('#combo').firstChild.nodeValue=wait?'מיוחדת '+Math.ceil(wait):'מיוחדת'
    if(p.hit>0)remaining=[]
    if(!p.move&&remaining.length)attack(p,remaining.shift())
-   if(!training&&dist<1.91&&cool<0){attack(bot,Math.floor(Math.random()*7));cool=1.32+Math.random()*.81}
+   if(!training&&dist<1.91&&cool<0){attack(bot,Math.floor(Math.random()*moves.length));cool=1.32+Math.random()*.81}
    function step(a,dir,fast,guard){
     a.hit=Math.max(0,a.hit-dt);a.walk=false;a.guard=a.move?0:guard
     a.f=101
@@ -93,16 +94,16 @@ async function main(){
      a.step+=dt*30;a.f=fast?61+a.step%20:1+a.step%30
     }
    }
-   step(p,V(x,y,0).applyAxisAngle(Z,theta),input.run||keys.has('ShiftLeft'),keys.has('KeyC')||input.block&&y<-.4?2:input.block||keys.has('Space')?1:0)
+   step(p,V(x,0,0),input.run||keys.has('ShiftLeft'),keys.has('KeyC')||input.block&&y<-.4?2:input.block||keys.has('Space')?1:0)
    step(bot,!training&&dist>1.61?p.pos.clone().sub(bot.pos).normalize().multiplyScalar(.74):V(),false,!training&&cool>.95&&cool<1.29?1:0)
    const delta=p.pos.clone().sub(bot.pos)
-   if(delta.length()<1.24){let push=delta.normalize().multiplyScalar((1.24-p.pos.distanceTo(bot.pos))*.5);p.pos.add(push);bot.pos.sub(push)}
+   if(delta.length()<1.5){let push=delta.normalize().multiplyScalar((1.5-p.pos.distanceTo(bot.pos))*.5);p.pos.add(push);bot.pos.sub(push)}
    for(let a of players)a.pos.clampLength(0,6.68)
    effects(dt)
   }
   for(let a of players){
    a.forward.copy(players[1-a.i].pos).sub(a.pos).normalize()
-   if(lobby){a.pos.x=a.i?1.04:-1.04;a.forward.set(a.i?-.09:.09,-1,0)}
+   if(lobby){a.pos.x=a.i?1.21:-1.21;a.forward.set(a.i?-.09:.09,-1,0)}
    pose(a,a.f,running?now/1000:0)
   }
   if(running){
@@ -112,23 +113,19 @@ async function main(){
   }
   $('time').textContent=training?'∞':Math.ceil(left)
   players.forEach((a,i)=>$('#h'+i).style.width=a.hp+'%')
-  if(showcase)theta=.6*Math.cos(now*.00041)
-  let mid=players[0].pos.clone().lerp(players[1].pos,user?.66:.34).setZ(2.62)
-  if(zoom<8&&!wide)mid.copy(players[user].pos).setZ(3.78)
-  let radius=Math.max(zoom,players[0].pos.distanceTo(players[1].pos)*1.45)
-  cam.position.copy(mid).add(polar(theta-pi/2,radius*Math.cos(pitch),radius*Math.sin(pitch)))
-  if(wide){mid.set(0,0,4.8);cam.position.copy(polar(theta-pi/2,20.7,10.35))}
-  if(lobby){mid.set(1.05,0,3.28);cam.position.set(1.05,-6.55,3.55)}
+  let mid=players[0].pos.clone().lerp(players[1].pos,user?.59:.41).setZ(2.7)
+  let dist=players[0].pos.distanceTo(players[1].pos)
+  let radius=Math.max(wide?14.8:zoom,(dist+3.4)*1.16)
+  if(!lobby&&zoom>=8&&players.some(p=>p.move===moves[9])){mid.z+=.16;radius+=.48}if(zoom<8&&!wide){mid.copy(players[user].pos).setZ(3.66);radius=6.65}
+  if(lobby){mid.set(1.22,0,3.07);radius=7.85}
+  cam.position.copy(mid).add(V(0,-radius,radius*.068))
   cam.lookAt(mid);cam.updateMatrixWorld()
-  for(let {dir,group} of fences)group.visible=dir.dot(cam.position)<7.12
+  for(const a of players){a.face.quaternion.copy(cam.quaternion);a.face.rotateZ((a.i?-1:1)*(a.hit*1.03-.018*Math.sin(now*.003+a.i)))}
   renderer.render(scene,cam);requestAnimationFrame(loop)
  }
  const canvas=$('canvas')
- canvas.onpointerdown=e=>{showcase=false;canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
- canvas.onpointermove=e=>{if(drag){theta-=(e.clientX-drag[0])*.008;pitch=clamp(pitch+(e.clientY-drag[1])*.006,.04,1.18);drag=[e.clientX,e.clientY]}}
- canvas.onpointerup=canvas.onpointercancel=()=>drag=null
  canvas.onwheel=e=>{showcase=false;e.preventDefault();zoom=clamp(zoom+e.deltaY*.007,5.3,22)}
- $('#view').onclick=()=>{showcase=false;wide=false;theta+=pi/4;pitch=.19;zoom=11.3}
+ $('#view').onclick=()=>{showcase=false;wide=false;theta=0;pitch=.1;zoom=11.65}
  $('#blood').onclick=()=>{bleed=!bleed;$('#blood').textContent=bleed?'דם פעיל':'דם כבוי';if(!bleed){for(let o of floorMarks)scene.remove(o);for(let d of drops)scene.remove(d.o);floorMarks.length=drops.length=0}}
  requestAnimationFrame(loop)
 }
@@ -138,4 +135,5 @@ main().catch(e=>{$('#play').textContent=msg.textContent='שגיאה בטעינה
 
 $('#wide').onclick=()=>{wide=!wide;showcase=false;theta=.23;zoom=11.4;pitch=.14}
 $('#close').onclick=()=>{wide=false;showcase=false;theta=user?-.85:.85;zoom=6.1;pitch=.09}
+
 
