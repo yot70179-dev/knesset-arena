@@ -21,10 +21,19 @@ function cue(id){
  }
  if(id==='bell'){[880,1344,2143].forEach((f,i)=>tone(f,f*.99,1.3,.105/(i+1)));return}
  if(id==='red'||id==='blue'){(id==='red'?[220,330,440]:[392,294,196]).forEach((f,i)=>tone(f,f,.26,.115,i*.085));return}
- if(id==='air'||id==='kick'){tone(4300,300,id==='air'?.23:.47,.19,.07,true);return}
+ if(id==='air'){tone(4300,300,.23,.19,.07,true);return}
  let blocked=id==='block'
  tone(blocked?380:156,id==='heavy'?34:65,.27,.29);tone(blocked?1300:6200,425,.19,.36,0,true)
 }
 document.querySelector('#mute').onclick=document.querySelector('#sound').onclick=()=>{
  muted=!muted;document.querySelector('#sound').textContent=muted?'צלילים כבויים':'♫ צלילים פעילים';document.querySelector('#mute').textContent=muted?'✕ ♫':'♫';cue('red')
 }
+
+let flash=0
+const line=new Audio('thanks.mp3');line.preload='auto'
+function victorySound(i){
+ if(muted)return
+ if(i===0){line.currentTime=0;line.play().catch(()=>cue('bell'))}
+ else cue('blue')
+}
+for(const id of ['mute','sound'])document.getElementById(id).addEventListener('click',()=>{if(muted)line.pause()})

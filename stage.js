@@ -25,11 +25,5 @@ scene.add(new T.HemisphereLight(0xfff4ea,0xaeaeba,1.58))
 for(let [x,y,z,c,p] of [[-4,-6,8,0xfff5dd,1.87],[2,-5,4,0xc2d7ff,.94],[-4,4,5,0xffb16a,3.4]]){
  let l=new T.DirectionalLight(c,p);l.position.set(x,y,z);scene.add(l)
 }
-const faces=new T.TextureLoader().load(location.protocol==='file:'?offlinePortrait:'faces.png')
-faces.colorSpace=T.SRGBColorSpace
 const shade=texture(128,(c,n)=>{let g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#1b100cdd');g.addColorStop(.55,'#27131277');g.addColorStop(1,'#1e122000');c.fillStyle=g;c.fillRect(0,0,n,n)})
-function portrait(i){
- const geo=new T.PlaneGeometry(3.16,2.52),uv=geo.attributes.uv
- for(let j=0;j<uv.count;j++)uv.setX(j,(uv.getX(j)+i)*.5)
- return mesh(geo,new T.MeshBasicMaterial({map:faces,alphaTest:.24,transparent:true,depthWrite:true}),V())
-}
+const fill=new T.DirectionalLight(0xfff7ef,.94);fill.position.set(0,-8,4);scene.add(fill)
