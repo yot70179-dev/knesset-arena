@@ -1,7 +1,7 @@
 <!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>קרב בכנסת • זירת איגרוף 2</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#232836,#080a11 70%);color:#fff;font:16px Arial;min-height:100dvh;display:grid;place-items:center}main{width:min(100%,138vh,1360px);padding:0 1%}header,footer,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{padding:14px 0}header strong{font-size:22px;margin-left:auto}a,button{color:#eee;text-decoration:none;background:#202331;border:1px solid #414658;border-radius:6px;padding:9px 15px;font:bold 15px Arial;cursor:pointer;touch-action:none}button:hover,button:active,a:hover{border-color:#ffcd67}small,footer{color:#bbc2d3}section{position:relative;aspect-ratio:16/9;background:#0a101c;overflow:hidden;border-radius:12px;border:1px solid #45495a;isolation:isolate}canvas{display:block;width:100%;height:100%}#hud{direction:ltr;position:absolute;inset:0 0 auto;padding:2% 3% 5%;background:linear-gradient(#060810ed,transparent);display:grid;grid-template-columns:1fr 14% 1fr;pointer-events:none}.side{font-weight:bold;font-size:clamp(14px,2.1vw,29px);text-shadow:0 2px 6px black}.side:last-child{direction:rtl}.side span{font-size:.7em;color:#fff;float:right}.side:last-child span{float:left}i{height:clamp(7px,1vw,14px);background:#3a3946;display:block;margin-top:.2em;transform:skew(-14deg);overflow:hidden}i b{display:block;height:100%;background:linear-gradient(90deg,#e72e41,#ff785a);transition:width .12s}.side:last-child b{background:linear-gradient(90deg,#58d4ff,#1752ed)}i:last-child{height:4px;width:66%}.side i:last-child b{background:#ffce63}#clock{text-align:center;color:#ffe3a7;font:bold clamp(20px,3.5vw,52px) monospace}#clock small{display:block;letter-spacing:2px;font:10px Arial;color:#dbc497}#menu{position:absolute;inset:auto 0 0;text-align:center;padding:6% 2% 3%;background:linear-gradient(transparent,#060811f5 43%)}h1{font-size:clamp(23px,3.4vw,50px);margin:0 0 1%}#menu button{font-size:clamp(14px,1.5vw,20px);margin:4px;padding:.7em 1.5em}#start{background:#ffd176;color:#171310;border-color:#ffe1ad}#note{position:absolute;top:20%;left:0;right:0;text-align:center;font-weight:900;font-size:clamp(18px,2.5vw,38px);color:#ffe08c;text-shadow:0 2px 6px #000;pointer-events:none}footer{font-size:14px;padding:12px 0;justify-content:space-between}kbd{color:#ffda90;font:bold 14px monospace}nav{justify-content:center;gap:6px;direction:ltr}nav button{min-width:50px;user-select:none}button:disabled{opacity:.5}#sp{color:#ffce63}body{user-select:none}#pad{font-size:14px} @media(max-width:700px){header{gap:5px;padding:5px}header strong{font-size:16px}a,button{padding:7px;font-size:12px}footer{gap:5px;font-size:12px}#menu{padding-bottom:1%}#clock small{display:none}}
-</style><main><header><strong>זירת הכנסת <small> / איגרוף</small></strong><span id="pad">מקלדת</span><button id="mute">♫ סאונד</button><button id="pause">השהיה</button><a href="https://yot70179-dev.github.io/knesset-arena/">חזרה לארקייד</a></header>
+</style><main><header><strong>זירת הכנסת <small> / איגרוף</small></strong><span id="pad">מקלדת</span><button id="angle" title="החלפת זווית מצלמה (C)">מבט אלכסוני</button><button id="mute">♫ סאונד</button><button id="pause">השהיה</button><a href="https://yot70179-dev.github.io/knesset-arena/">חזרה לארקייד</a></header>
 <section id="stage"><div id="hud"><div class="side">בנימין נתניהו <span>100</span><i><b></b></i><i><b></b></i></div><div id="clock"><small>ROUND 01</small><strong>90</strong></div><div class="side">גדי איזנקוט <span>100</span><i><b></b></i><i><b></b></i></div></div><div id="note"></div><div id="menu"><h1 id="title">טוען את הזירה…</h1><button id="start" disabled>× קרב מול המחשב</button><button id="local" disabled>□ שני שחקנים</button></div></section>
 <footer><div>תנועה <kbd>← →</kbd> או סטיק · ישרה <kbd>□</kbd> · קרוס <kbd>△</kbd> · הגנה <kbd>L2</kbd> · מיוחדת <kbd>R2</kbd> כשהפס הזהוב מלא</div><div>השהיה <kbd>Options</kbd></div></footer>
 <nav><button data-k="a">◀</button><button data-k="d">▶</button><button data-k="j">J ישרה</button><button data-k="k">K קרוס</button><button data-k="l">L הגנה</button><button data-k="i" id="sp">I מיוחדת</button></nav>
@@ -62,6 +62,9 @@ function fx(type){
 $('stage').prepend(renderer.domElement)
 function size(){renderer.setSize(Math.min(1550,$('stage').clientWidth*devicePixelRatio),Math.min(1550,$('stage').clientWidth*devicePixelRatio)*9/16,false)}
 size();addEventListener('resize',size)
+let angle=0
+$('angle').onclick=()=>{angle=(angle+1)%3;$('angle').textContent=['מבט אלכסוני','אלכסון הפוך','מבט צד'][angle];$('angle').blur()}
+addEventListener('keydown',e=>{if(e.code==='KeyC'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)$('angle').click()})
 cam.up.set(0,0,1);cam.position.set(.08,-4.28,1.23);cam.lookAt(0,0,1.01)
 scene.background=new T.Color(0x101627);scene.fog=new T.FogExp2(0x101627,.064)
 function mesh(geo,c,x,y,z,lit=true){
@@ -337,11 +340,14 @@ function draw(dt){
  $('clock').lastElementChild.textContent=Math.ceil(time)
  if((note-=dt)<=0)$('note').textContent=''
  spark.visible=flash>0;spark.scale.setScalar(Math.max(0,flash)*.57);flash-=dt
- cam.position.x=(a.x+b.x)/2+.08;cam.position.y=-Math.max(4.25,(b.x-a.x+1.75)*1.11);cam.lookAt(cam.position.x-.08,0,1.015)
- if(flash>0){cam.position.x+=.26*flash*Math.sin(performance.now()*.07);cam.position.z=1.23+flash*.18}else cam.position.z=1.23
+ const side=[1,-1,0][angle],mid=(a.x+b.x)/2,range=(side?1.10:1)*Math.max(4.25,(b.x-a.x+1.75)*1.11)
+ const yaw=side*.43,pitch=side?.25:.05
+ cam.position.set(mid+range*Math.sin(yaw)*Math.cos(pitch),-range*Math.cos(yaw)*Math.cos(pitch),1.015+range*Math.sin(pitch))
+ cam.lookAt(mid,0,1.015)
+ if(flash>0){cam.position.x+=.26*flash*Math.sin(performance.now()*.07);cam.position.z+=flash*.18}
  if(mode==='menu'&&time===90){
  for(let p of players){p.portrait();p.model.rotation.z=p.dir*.33;p.model.position.x=-p.dir*.31;p.model.position.y=0}
- cam.position.set(0,-1.47,1.66);cam.lookAt(0,0,1.582)
+ cam.position.set(side*.32,-1.49,1.66+.12*Math.abs(side));cam.lookAt(0,0,1.582)
  }else if(mode==='fight'&&time>89.99){for(let p of players)p.update()}
  renderer.render(scene,cam)
 }
